@@ -13,6 +13,9 @@ Gereken: ücretsiz bir Cloudflare hesabı ve Node 18+.
 ```bash
 cd push-server
 
+# 0) Ayar dosyasını şablondan oluştur (wrangler.toml git'e gönderilmez)
+cp wrangler.example.toml wrangler.toml
+
 # 1) Cloudflare'e giriş
 npx wrangler login
 
