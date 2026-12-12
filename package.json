@@ -1,0 +1,21 @@
+{
+  "name": "trackntie",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "icons": "python3 scripts/make-icons.py",
+    "vapid": "node scripts/gen-vapid.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "adhan": "^4.4.6"
+  },
+  "devDependencies": {
+    "vite": "^8.4.2"
+  }
+}

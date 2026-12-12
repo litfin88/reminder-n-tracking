@@ -1,0 +1,22 @@
+name = "trackntie-push"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+# Her dakika: su hatırlatmaları, görev ve ezan vakitleri
+[triggers]
+crons = ["* * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "trackntie-push"
+database_id = "BURAYA_D1_ID"
+
+[vars]
+VAPID_PUBLIC_KEY = "BURAYA_PUBLIC_KEY"
+VAPID_SUBJECT = "mailto:admin@example.com"
+# Uygulamanın yayınlandığı adres, ör. "https://kullanici.github.io". Test için "*".
+ALLOWED_ORIGIN = "*"
+
+# Gizli değerler (wrangler secret put ile):
+#   VAPID_PRIVATE_JWK  - npm run vapid çıktısındaki private JWK
+#   INVITE_CODE        - arkadaşlarına vereceğin davet kodu (isteğe bağlı ama önerilir)
