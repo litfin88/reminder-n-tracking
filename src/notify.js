@@ -2,7 +2,7 @@
 // 1) Uygulama açıkken: sayfa içi zamanlayıcı (her platform).
 // 2) Android Chrome'da kurulu PWA: Periodic Background Sync (tarayıcı sıklığa kendi karar verir).
 // 3) Uygulama kapalıyken güvenilir yol: push sunucusu (push-server/). iOS'ta tek yol bu.
-import { atTime, get, getDay, getSettings, saveSettings, waterGoalFor, waterTotals } from './store.js';
+import { atTime, get, getDay, getSettings, inVessels, saveSettings, sipPlan, waterGoalFor, waterTotals } from './store.js';
 
 let timer = null;
 
@@ -34,23 +34,37 @@ export function nextReminder(settings, day, now = Date.now()) {
   return t < end ? t : null;
 }
 
-export function reminderBody(settings, day) {
+// Bildirim metni: başlık ne kadar içileceğini söyler, böylece uygulamayı açmadan hedef tamamlanır.
+// public/sw.js içindeki waterNotice ile aynı metni üretir.
+export function waterNotice(settings, day, now = Date.now()) {
   const { effective } = waterTotals(day, settings.countDrinks);
   const goal = waterGoalFor(settings, day);
-  const left = Math.max(0, goal - effective);
-  return `Bugün ${(effective / 1000).toFixed(1)} / ${(goal / 1000).toFixed(1)} L. Kalan ${left} ml.`;
+  const { left, sip } = sipPlan(settings, day, now);
+  const first = settings.waterPresets[0];
+  const L = (ml) => (ml / 1000).toFixed(1).replace('.', ',');
+  const vessels = inVessels(sip, first);
+  return {
+    sip,
+    title: `Şimdi ${sip} ml su iç 💧`,
+    body: `${vessels ? `Yaklaşık ${vessels}. ` : ''}Bugün ${L(effective)} / ${L(goal)} L · kalan ${left.toLocaleString('tr-TR')} ml, bitiş ${settings.reminders.end}.`,
+    actions: [
+      { action: 'add-sip', title: `+${sip} ml içtim` },
+      ...(first.ml !== sip ? [{ action: 'add', title: `+${first.ml} ml ${first.label.toLocaleLowerCase('tr')}` }] : []),
+    ],
+  };
 }
 
 export async function showReminder(settings, day) {
   const reg = await navigator.serviceWorker.ready;
-  const first = settings.waterPresets[0];
-  await reg.showNotification('Su içme zamanı 💧', {
-    body: reminderBody(settings, day),
+  const n = waterNotice(settings, day);
+  await reg.showNotification(n.title, {
+    body: n.body,
     tag: 'water',
     renotify: true,
     icon: './icons/icon-192.png',
     badge: './icons/badge-96.png',
-    actions: [{ action: 'add', title: `+${first.ml} ml içtim` }],
+    data: { sip: n.sip },
+    actions: n.actions,
   });
 }
 
@@ -174,7 +188,8 @@ async function alarmTimes() {
   const now = Date.now();
   const todos = ((await get('todos')) || []).filter((t) => !t.done && t.due && t.dueAt > now).map((t) => t.dueAt);
   const prayers = ((await get('prayerSchedule')) || []).map((p) => p.t);
-  return [...todos, ...prayers].filter((t) => t > now).sort((a, b) => a - b).slice(0, 300);
+  const meds = ((await get('medSchedule')) || []).map((m) => m.t);
+  return [...todos, ...prayers, ...meds].filter((t) => t > now).sort((a, b) => a - b).slice(0, 300);
 }
 
 // ---- Uygulama açıkken görev ve vakit bildirimleri ----
@@ -185,7 +200,8 @@ export async function scheduleAlarms() {
   const now = Date.now();
   const todos = ((await get('todos')) || []).filter((t) => !t.done && t.dueAt && !t.notified && t.dueAt > now - 60e3);
   const prayers = ((await get('prayerSchedule')) || []).filter((p) => p.t > now - 60e3);
-  const next = Math.min(...todos.map((t) => t.dueAt), ...prayers.map((p) => p.t));
+  const meds = ((await get('medSchedule')) || []).filter((m) => m.t > now - 60e3);
+  const next = Math.min(...todos.map((t) => t.dueAt), ...prayers.map((p) => p.t), ...meds.map((m) => m.t));
   if (!isFinite(next)) return;
   alarmTimer = setTimeout(async () => {
     const reg = await navigator.serviceWorker.ready;

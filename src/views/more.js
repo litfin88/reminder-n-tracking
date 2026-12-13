@@ -3,19 +3,19 @@ import { icon } from '../icons.js';
 
 // Modül menüsü. Yeni modüller buraya eklenir; hazır olmayanlar "yakında" olarak listelenir.
 const MODULES = [
+  { href: '#/meds', icon: 'pill', label: 'İlaç / vitamin', desc: 'Doz saatleri, hatırlatma, takip' },
+  { href: '#/shopping', icon: 'cart', label: 'Alışveriş listesi', desc: 'Liste, sık alınanlar, paylaş' },
+  { href: '#/qibla', icon: 'compass', label: 'Kıble', desc: 'Pusula, kıble açısı ve mesafe' },
   { href: '#/report', icon: 'chart', label: 'Rapor', desc: 'Günlük, haftalık, aylık kısa özet' },
   { href: '#/settings', icon: 'gear', label: 'Ayarlar', desc: 'API key, hatırlatmalar, ezan, yedek' },
 ];
 
 const SOON = [
   ['habit', 'Alışkanlıklar'],
-  ['pill', 'İlaç / vitamin'],
   ['moon', 'Uyku'],
   ['dumbbell', 'Antrenman'],
-  ['cart', 'Alışveriş listesi'],
   ['timer', 'Odak zamanlayıcı'],
   ['beads', 'Tesbih'],
-  ['compass', 'Kıble'],
   ['crescent', 'Ramazan modu'],
   ['mosque', 'Namaz / kaza takibi'],
   ['fridge', 'Buzdolabından tarif'],

@@ -1,6 +1,6 @@
 // Track&Tie service worker: çevrimdışı önbellek + bildirimler.
 // Push mesajları boş gelir (sunucu içerik bilmez); ne gösterileceğine burada, cihazdaki veriye bakılarak karar verilir.
-const CACHE = 'trackntie-v1';
+const CACHE = 'trackntie-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/badge-96.png'];
 
 self.addEventListener('install', (e) => {
@@ -101,18 +101,41 @@ function waterState(s, day) {
   return { eff, goal, last };
 }
 
+// src/store.js sipPlan + src/notify.js waterNotice ile aynı hesap (SW modül içe aktaramıyor).
+function waterNotice(s, day, now = Date.now()) {
+  const { eff, goal } = waterState(s, day);
+  const left = Math.max(0, goal - eff);
+  const r = s.reminders || { start: '09:00', end: '22:00', interval: 90 };
+  const from = Math.max(now, atTime(r.start));
+  const slots = Math.max(1, Math.floor((atTime(r.end) - from) / (r.interval * 60e3)) + 1);
+  const sip = Math.min(left, 500, Math.max(150, Math.ceil(left / slots / 50) * 50));
+  const first = s.waterPresets?.[0] || { label: 'Bardak', ml: 200 };
+  const n = Math.round((sip / first.ml) * 2) / 2;
+  const vessels = n >= 0.5 ? `${String(n).replace('.', ',')} ${first.label.toLocaleLowerCase('tr')}` : '';
+  const L = (ml) => (ml / 1000).toFixed(1).replace('.', ',');
+  return {
+    sip,
+    title: `Şimdi ${sip} ml su iç 💧`,
+    body: `${vessels ? `Yaklaşık ${vessels}. ` : ''}Bugün ${L(eff)} / ${L(goal)} L · kalan ${left.toLocaleString('tr-TR')} ml, bitiş ${r.end}.`,
+    actions: [
+      { action: 'add-sip', title: `+${sip} ml içtim` },
+      ...(first.ml !== sip ? [{ action: 'add', title: `+${first.ml} ml ${first.label.toLocaleLowerCase('tr')}` }] : []),
+    ],
+  };
+}
+
 async function showWater(s, day) {
   const { eff, goal } = waterState(s, day);
-  const first = s.waterPresets?.[0] || { ml: 200 };
   await set('lastWaterNotified', Date.now());
-  return self.registration.showNotification(eff >= goal ? 'Hedefe ulaştın 🎉' : 'Su içme zamanı 💧', {
-    body: `Bugün ${(eff / 1000).toFixed(1)} / ${(goal / 1000).toFixed(1)} L. Kalan ${Math.max(0, goal - eff)} ml.`,
-    tag: 'water',
-    renotify: true,
-    icon: './icons/icon-192.png',
-    badge: './icons/badge-96.png',
-    actions: eff >= goal ? [] : [{ action: 'add', title: `+${first.ml} ml içtim` }],
-  });
+  const opts = { tag: 'water', renotify: true, icon: './icons/icon-192.png', badge: './icons/badge-96.png' };
+  if (eff >= goal) {
+    return self.registration.showNotification('Bugünkü su hedefi tamam', {
+      ...opts,
+      body: `${(eff / 1000).toFixed(1).replace('.', ',')} / ${(goal / 1000).toFixed(1).replace('.', ',')} L içtin.`,
+    });
+  }
+  const n = waterNotice(s, day);
+  return self.registration.showNotification(n.title, { ...opts, body: n.body, data: { sip: n.sip }, actions: n.actions });
 }
 
 // Su hatırlatması gerekiyorsa gösterir. Döndürdüğü değer: kaç bildirim gösterildi.
@@ -173,6 +196,33 @@ async function checkAlarms(now) {
       });
     }
   }
+  shown += await checkMeds(now);
+  return shown;
+}
+
+// İlaç dozları: aynı saatteki dozlar tek bildirimde. Alınmış olanlar atlanır.
+async function checkMeds(now) {
+  const schedule = (await get('medSchedule')) || [];
+  const soon = now + 30e3;
+  const due = schedule.filter((m) => m.t <= soon);
+  if (!due.length) return 0;
+  await set('medSchedule', schedule.filter((m) => m.t > soon));
+  let shown = 0;
+  for (const g of due) {
+    if (now - g.t > 2 * 3600e3) continue; // çok eskiyse sessizce geç
+    const log = (await get('medlog:' + g.day)) || {};
+    const items = g.items.filter((x) => !log[x.key]);
+    if (!items.length) continue;
+    shown++;
+    await self.registration.showNotification('İlaç zamanı 💊', {
+      body: items.map((x) => (x.dose ? `${x.name} · ${x.dose}` : x.name)).join('\n'),
+      tag: 'med-' + g.t,
+      icon: './icons/icon-192.png',
+      badge: './icons/badge-96.png',
+      data: { day: g.day, keys: items.map((x) => x.key) },
+      actions: [{ action: 'med-taken', title: items.length > 1 ? 'Hepsini aldım' : 'Aldım' }],
+    });
+  }
   return shown;
 }
 
@@ -208,9 +258,10 @@ async function notifyClients() {
   for (const c of await self.clients.matchAll({ type: 'window' })) c.postMessage({ type: 'refresh' });
 }
 
-async function addWaterFromNotification() {
+async function addWaterFromNotification(sip) {
   const s = await get('settings');
-  const preset = s?.waterPresets?.[0] || { label: 'Bardak', ml: 200 };
+  const first = s?.waterPresets?.[0] || { label: 'Bardak', ml: 200 };
+  const preset = sip > 0 ? { label: 'Su', ml: sip } : first;
   const key = 'day:' + dayKey();
   const day = (await get(key)) || {};
   day.water = day.water || [];
@@ -231,6 +282,14 @@ async function addWaterFromNotification() {
   notifyClients();
 }
 
+async function markMedsTaken(day, keys = []) {
+  const k = 'medlog:' + day;
+  const log = (await get(k)) || {};
+  for (const key of keys) log[key] ??= Date.now();
+  await set(k, log);
+  notifyClients();
+}
+
 async function markTodoDone(id) {
   const todos = (await get('todos')) || [];
   const t = todos.find((x) => x.id === id);
@@ -245,6 +304,8 @@ async function markTodoDone(id) {
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   if (e.action === 'add') return e.waitUntil(addWaterFromNotification());
+  if (e.action === 'add-sip') return e.waitUntil(addWaterFromNotification(e.notification.data?.sip));
+  if (e.action === 'med-taken') return e.waitUntil(markMedsTaken(e.notification.data?.day, e.notification.data?.keys));
   if (e.action === 'todo-done') return e.waitUntil(markTodoDone(e.notification.data?.todoId));
   e.waitUntil(
     (async () => {

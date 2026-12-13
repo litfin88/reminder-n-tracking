@@ -134,3 +134,24 @@ export function foodTotals(day) {
   for (const x of day.food) for (const k in t) t[k] += x[k] || 0;
   return t;
 }
+
+// Şimdi ne kadar içmeli: kalan miktar, hatırlatma penceresinin geri kalanındaki hatırlatmalara bölünür.
+// Tek seferde 150–500 ml arası önerilir (50'ye yuvarlı); kalan daha azsa kalan kadar.
+export function sipPlan(settings, day, now = Date.now()) {
+  const goal = waterGoalFor(settings, day);
+  const left = Math.max(0, goal - waterTotals(day, settings.countDrinks).effective);
+  if (!left) return { left: 0, sip: 0, slots: 0 };
+  const r = settings.reminders;
+  const from = Math.max(now, atTime(r.start));
+  const slots = Math.max(1, Math.floor((atTime(r.end) - from) / (r.interval * 60e3)) + 1);
+  const sip = Math.min(left, 500, Math.max(150, Math.ceil(left / slots / 50) * 50));
+  return { left, sip, slots };
+}
+
+// "1,5 bardak" gibi: önerilen miktarı ilk hazır kap cinsinden söyler (yarımlara yuvarlı).
+export function inVessels(ml, preset) {
+  if (!preset?.ml) return '';
+  const n = Math.round((ml / preset.ml) * 2) / 2;
+  if (n < 0.5) return '';
+  return `${String(n).replace('.', ',')} ${preset.label.toLocaleLowerCase('tr')}`;
+}

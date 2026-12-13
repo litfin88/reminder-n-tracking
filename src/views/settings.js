@@ -69,7 +69,7 @@ export async function render(ctx) {
         <label>Bitiş<input type="time" data-path="reminders.end" value="${s.reminders.end}"></label>
       </div>
       <label>Son içmeden sonra hatırlat<select data-path="reminders.interval" data-type="number">${opt([30, 45, 60, 90, 120, 180], s.reminders.interval, (v) => (v < 60 ? `${v} dk` : `${v / 60} saat`.replace('.5', ',5')))}</select></label>
-      <p class="muted small">Hedefe ulaşınca o günün hatırlatmaları durur. Push sunucusu olmadan bildirimler yalnızca uygulama açıkken (Android'de bazen arka planda) gelir.</p>
+      <p class="muted small">Her bildirim o an ne kadar içmen gerektiğini söyler: kalan miktar, bitiş saatine kadarki hatırlatmalara bölünür (tek seferde 150–500 ml). Hedefe ulaşınca o günün hatırlatmaları durur. Push sunucusu olmadan bildirimler yalnızca uygulama açıkken (Android'de bazen arka planda) gelir.</p>
     </section>
 
     <section class="panel">
@@ -113,7 +113,7 @@ export async function render(ctx) {
         <button class="btn ghost danger" id="wipe">Tümünü sil</button>
       </div>
     </section>
-    <p class="muted small center">Track&amp;Tie · v0.1</p>`;
+    <p class="muted small center">Track&amp;Tie · v0.2</p>`;
 
   // ---- Genel ayar bağlama: data-path="a.b.c" ----
   $$('[data-path]').forEach((el) =>

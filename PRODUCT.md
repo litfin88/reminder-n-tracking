@@ -31,7 +31,8 @@ Not a store app with accounts, ads, or subscriptions: everything stays on the de
 ## Capabilities and Constraints
 
 - Phase 1 (built): Bugün dashboard, water (presets, drinks with hydration factors, weight-based goal, sport/hot-day bonus, streak, 7-day chart), calories (photo/text AI, manual, favorites, goals incl. fiber/sugar/sodium, "Hedefim" goal panel with BMR/TDEE and weight log), agenda (todos with reminders, prayer times by city, Diyanet method), report (1/7/30 days + short AI comment, share), settings (API key, model, reminders, push server, prayer, backup/restore).
-- Phase 2 (approved, not built): habits, medication/vitamin reminders, sleep, workouts, shopping list, focus timer, tesbih counter, qibla compass, Ramadan/fasting mode, prayer/kaza tracking, fridge-photo recipes, cross-device encrypted sync.
+- Phase 2 (built): medication/vitamin (doses by time and weekday, notification with "Aldım" action, today's doses on Bugün, 7-day adherence), shopping list (multi-add, frequent items, cart, share), qibla compass (great-circle bearing, device compass, distance). Water reminders now say how much to drink right now (remaining split over the reminders left in the window, 150–500 ml) with a one-tap "+N ml içtim" action.
+- Phase 2 (approved, not built): habits, sleep, workouts, focus timer, tesbih counter, Ramadan/fasting mode, prayer/kaza tracking, fridge-photo recipes, cross-device encrypted sync.
 - Data lives in IndexedDB on the device; no accounts.
 - Default AI model Claude Haiku 5.5; Sonnet/Opus selectable.
 

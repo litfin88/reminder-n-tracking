@@ -1,4 +1,4 @@
-import { dayKey, getDay, saveDay, uid, waterGoalFor, waterTotals } from '../store.js';
+import { dayKey, getDay, saveDay, sipPlan, uid, waterGoalFor, waterTotals } from '../store.js';
 import { nextReminder } from '../notify.js';
 import { icon } from '../icons.js';
 import { $, $$, esc, fmtInt, fmtL, fmtTime, litres, meter, openDialog, reprice, toast, vesselSvg } from '../ui.js';
@@ -78,7 +78,7 @@ export async function render(ctx) {
         <span class="tag-label">Bugün${st > 1 ? ` · ${icon('flame', 'ic-inline')} ${st} gün üst üste hedef` : ''}</span>
         <span class="tag-num n1"><span id="water-num">${litres(t.effective)}</span><span class="tag-unit"> / ${litres(goal)} L</span></span>
         ${meter(t.effective, goal)}
-        <span class="tag-sub">${reached ? 'Bugünkü hedef tamam' : `Kalan <b class="num-t">${fmtInt(left)} ml</b>`}</span>
+        <span class="tag-sub">${reached ? 'Bugünkü hedef tamam' : `Kalan <b class="num-t">${fmtInt(left)} ml</b> · şimdi <b class="num-t">${fmtInt(sipPlan(settings, day).sip)} ml</b> iç`}</span>
       </div>
       <div class="tag">
         <span class="tag-label">Saf su</span>

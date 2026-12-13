@@ -1,4 +1,6 @@
-import { foodTotals, get, getDay, saveDay, set, uid, waterGoalFor, waterTotals } from '../store.js';
+import { foodTotals, get, getDay, saveDay, set, sipPlan, uid, waterGoalFor, waterTotals } from '../store.js';
+import { dosesFor, getMedLog, getMeds } from '../meds.js';
+import { bindDoseRows, doseRows } from './meds.js';
 import { nextPrayer } from '../prayer.js';
 import { nextReminder } from '../notify.js';
 import { icon } from '../icons.js';
@@ -26,6 +28,10 @@ export async function render(ctx) {
   const next = nextReminder(settings, day);
   const date = new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
   const left = Math.max(0, goal - w.effective);
+  const { sip } = sipPlan(settings, day);
+  const doses = dosesFor(await getMeds());
+  const medLog = doses.length ? await getMedLog() : {};
+  const dosesTaken = doses.filter((x) => medLog[x.key]).length;
 
   // Limit etiketi: aşılan bir sınır varsa onu, yoksa proteini göster
   const sodiumOver = f.sodium > g.sodium;
@@ -48,7 +54,9 @@ export async function render(ctx) {
         <span class="tag-num n1"><span id="water-num">${litres(w.effective)}</span><span class="tag-unit"> / ${litres(goal)} L</span></span>
         ${meter(w.effective, goal)}
         <span class="tag-sub">${
-          left ? `Kalan <b class="num-t">${fmtInt(left)} ml</b>${next ? ` · sonraki hatırlatma ${fmtTime(next)}` : ''}` : 'Bugünkü hedef tamam'
+          left
+            ? `Kalan <b class="num-t">${fmtInt(left)} ml</b> · şimdi <b class="num-t">${fmtInt(sip)} ml</b> iç${next ? ` · sonraki hatırlatma ${fmtTime(next)}` : ''}`
+            : 'Bugünkü hedef tamam'
         }</span>
       </a>
       <a href="#/food" class="tag">
@@ -77,6 +85,12 @@ export async function render(ctx) {
       prayer
         ? `<a href="#/agenda" class="strip-next">${icon('mosque')}<span>${prayer.label} · ${esc(settings.prayer.city.name.split(',')[0])}</span><b>${fmtTime(prayer.t)}</b></a>`
         : `<a href="#/settings" class="strip-quiet">${icon('mosque')}<span>Ezan vakitleri için şehir seç</span>${icon('chevron')}</a>`
+    }
+
+    ${
+      doses.length
+        ? `<section class="panel" id="home-meds"><div class="panel-head"><h2>İlaçlar</h2><a href="#/meds" class="link num-t">${dosesTaken} / ${doses.length}</a></div>${doseRows(doses, medLog)}</section>`
+        : ''
     }
 
     <section class="panel">
@@ -120,6 +134,8 @@ export async function render(ctx) {
       ctx.afterWaterChange();
     }),
   );
+
+  if (doses.length) bindDoseRows($('#home-meds'), ctx);
 
   $$('[data-done]').forEach((c) =>
     c.addEventListener('change', async () => {

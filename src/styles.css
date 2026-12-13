@@ -524,6 +524,13 @@ code {
   flex: 1;
   min-height: 44px;
   cursor: pointer;
+  /* label'ın form etiketi stilini ezer: satır metni okunacak içeriktir */
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 500;
+}
+.check-row .grow small {
+  font-weight: 400;
 }
 input[type='checkbox'] {
   width: 22px;
@@ -1284,4 +1291,270 @@ details summary {
 .panel > .rows:first-child {
   margin-top: -6px;
   margin-bottom: -6px;
+}
+
+/* ---------- Alışveriş ---------- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 var(--pad);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px 0 12px;
+  border: 0;
+  border-radius: 6px 6px 12px 12px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  font: 600 0.9375rem var(--ui);
+  cursor: pointer;
+  transition: transform 140ms var(--ease);
+}
+.chip .ic-inline {
+  color: var(--muted);
+}
+.chip:active {
+  transform: scale(0.96);
+}
+.link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  margin: -8px -4px -8px 0;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--tarp);
+  font: 600 0.9375rem var(--ui);
+  cursor: pointer;
+}
+@media (prefers-color-scheme: dark) {
+  .link-btn {
+    color: #8fb0ee;
+  }
+}
+.panel .btn.wide {
+  margin-top: 14px;
+}
+
+/* ---------- İlaç / vitamin ---------- */
+.dose-time {
+  width: 3.2em;
+  font-size: 0.875rem;
+}
+.check-row .grow small {
+  font-size: 0.8125rem;
+  margin-top: 1px;
+}
+.row-btn .m-icon {
+  width: 22px;
+  height: 22px;
+}
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.week-strip > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 2px;
+  border-radius: 8px 8px 12px 12px;
+  background: var(--n1);
+}
+.week-strip small {
+  font-size: 0.6875rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.week-strip b {
+  font: 800 var(--r5) / 1 var(--num);
+}
+.week-strip .full {
+  background: var(--tarp-soft);
+}
+.week-strip .miss b {
+  color: var(--tomato-text);
+}
+fieldset.field {
+  margin-inline: 0;
+  margin-bottom: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+fieldset.field legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+fieldset.field > * + * {
+  margin-top: 8px;
+}
+.time-list > * + * {
+  margin-top: 8px;
+}
+.time-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.time-row input {
+  flex: 1;
+}
+.time-row .icon-btn {
+  margin-right: -6px;
+}
+.time-row .icon-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.day-chips {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.day-chip {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border-radius: 10px;
+  background: var(--n1);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.day-chip input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.day-chip:has(input:checked) {
+  background: var(--tarp-soft);
+  box-shadow: inset 0 0 0 1.5px var(--tarp);
+  color: var(--ink);
+}
+.day-chip:has(input:focus-visible) {
+  outline: 2.5px solid var(--tarp);
+  outline-offset: 2px;
+}
+
+/* ---------- Kıble ---------- */
+.compass {
+  align-items: center;
+}
+.compass .tag-label {
+  align-self: flex-start;
+}
+.dial-wrap {
+  position: relative;
+  width: min(100%, 280px);
+  margin: 14px auto 4px;
+  padding-top: 18px;
+}
+.pointer {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 24px;
+  height: 14px;
+  transform: translateX(-50%);
+  fill: var(--n5);
+  transition: fill 200ms;
+}
+.compass.is-aligned .pointer {
+  fill: var(--tarp);
+}
+.dial {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: 50% 50%;
+}
+.d-ring {
+  fill: var(--n1);
+  stroke: var(--n3);
+  stroke-width: 1.5;
+}
+.d-minor {
+  stroke: var(--n4);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.d-major {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.d-label {
+  font: 800 17px var(--num);
+  fill: var(--muted);
+}
+.d-north {
+  fill: var(--ink);
+}
+.d-qline {
+  stroke: var(--tarp);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.d-kaaba {
+  fill: var(--ink);
+}
+.d-band {
+  stroke: var(--card);
+  stroke-width: 1.5;
+}
+.d-hub {
+  fill: var(--card);
+  stroke: var(--tarp);
+  stroke-width: 2.5;
+}
+@media (prefers-color-scheme: dark) {
+  .d-qline {
+    stroke: #8fb0ee;
+  }
+  .d-hub {
+    stroke: #8fb0ee;
+  }
+  .compass.is-aligned .pointer {
+    fill: #8fb0ee;
+  }
+}
+.compass-status {
+  min-height: 1.5em;
+  margin-top: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+}
+.compass.is-aligned .compass-status {
+  color: var(--tarp);
+}
+@media (prefers-color-scheme: dark) {
+  .compass.is-aligned .compass-status {
+    color: #8fb0ee;
+  }
+}
+.btn-row .span2 {
+  grid-column: 1 / -1;
 }
